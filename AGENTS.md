@@ -85,6 +85,7 @@ Konfiguracija za Ruff, djLint in pytest je v `pyproject.toml`.
 - Po vsakem urejanju `.py` datoteke hook `.claude/hooks/ruff_po_urejanju.py` zažene `ruff format` in `ruff check --fix`.
 - Gesla in tokeni nikoli ne gredo v kodo ali konfiguracijo; uporabi okoljske spremenljivke.
 - Vse to je nastavljeno v `.claude/settings.json`.
+- Agent ne potiska vej (`git push`) in ne odpira pull requestov; to naredi uporabnik sam.
 
 ## Skilli
 
