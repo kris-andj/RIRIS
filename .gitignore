@@ -39,3 +39,4 @@ Thumbs.db
 *.log
 logs/
 coverage.xml
+.claude/settings.local.json

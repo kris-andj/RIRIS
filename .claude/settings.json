@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)",
+      "Read(**/*.pem)",
+      "Read(**/*.key)",
+      "Bash(rm -rf:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(git reset --hard:*)",
+      "Bash(docker volume rm:*)"
+    ],
+    "ask": [
+      "Edit(./.github/workflows/**)",
+      "Edit(./schema.sql)",
+      "Edit(./docker-compose.yml)",
+      "Edit(./Dockerfile)",
+      "Edit(./init_db.py)",
+      "Edit(./.mcp.json)",
+      "Edit(./.claude/settings.json)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python .claude/hooks/ruff_po_urejanju.py"
+          }
+        ]
+      }
+    ]
+  }
+}
