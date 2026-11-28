@@ -21,8 +21,15 @@
   <label>Cena do (€)
     <input type="text" name="max_price" value="{{ max_price }}" size="8">
   </label>
+  <label>Razvrsti po
+    <select name="sort">
+      {% for vrednost, (oznaka, _, _) in moznosti_razvrscanja.items() %}
+      <option value="{{ vrednost }}" {% if sort == vrednost %}selected{% endif %}>{{ oznaka }}</option>
+      {% endfor %}
+    </select>
+  </label>
   <button type="submit">Filtriraj</button>
-  {% if q or fuel or min_price or max_price %}<a href="/listings">Počisti</a>{% endif %}
+  {% if q or fuel or min_price or max_price or sort != privzeto_razvrscanje %}<a href="/listings">Počisti</a>{% endif %}
 </form>
 
 <table>

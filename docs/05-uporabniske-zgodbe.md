@@ -19,6 +19,7 @@
 | US-13 | F-11 Admin pregled | Admin | Pregled uporabnikov in oglasov |
 | US-14 | F-12 Blokade in vloge | Admin | Blokada uporabnikov/oglasov |
 | US-15 | F-13 JSON API | Javno | Strojni dostop do oglasov |
+| US-16 | F-03 Iskanje in filtriranje | Kupec | Razvrščanje oglasov |
 
 ---
 
@@ -270,3 +271,26 @@ Kot razvijalec tretjega sistema želim pridobiti seznam aktivnih oglasov v JSON 
 3. Vsak oglas vsebuje: id, make, model, year, mileage_km, fuel, transmission, price_eur, seller (ime), created_at.
 4. Blokirani in prodani oglasi niso vključeni.
 5. Odgovor je vedno v obliki `{"count": N, "listings": [...]}`.
+
+---
+
+### US-16 — Razvrščanje oglasov
+
+**Funkcionalnost:** F-03 Iskanje in filtriranje
+**Vloga:** Kupec
+**Specifikacija:** [docs/specs/001-razvrscanje-oglasov/spec.md](specs/001-razvrscanje-oglasov/spec.md)
+
+Kot kupec želim razvrstiti seznam oglasov po ceni, letniku in prevoženih kilometrih, da hitreje najdem ustrezen avto.
+
+**Sprejemni kriteriji:**
+
+1. Iskalni obrazec ima spustni seznam "Razvrsti po"; privzeto je izbrano "Najnovejši".
+2. Brez parametra `sort` so oglasi razvrščeni od najnovejših do najstarejših.
+3. Oglase je mogoče razvrstiti po ceni, letniku in prevoženih kilometrih, vsakič naraščajoče ali padajoče.
+4. Pri enakih vrednostih odloča `id` padajoče, zato je vrstni red vedno enak.
+5. Razvrščanje deluje skupaj z iskanjem in filtri ter ne spremeni števila zadetkov.
+6. Razvrščanje se ohrani ob prehodu med stranmi.
+7. Po oddaji obrazca je izbrana trenutna možnost razvrščanja.
+8. Neveljavna vrednost `sort` ne povzroči napake; uporabi se privzeto razvrščanje.
+9. Povezava "Počisti" ponastavi tudi razvrščanje.
+10. Neaktivni in blokirani oglasi niso prikazani.

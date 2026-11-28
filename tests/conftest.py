@@ -62,13 +62,22 @@ def ustvari_uporabnika(db, email, role="buyer", geslo="geslo1234", blokiran=Fals
     return user
 
 
-def ustvari_oglas(db, prodajalec, make="BMW", model="320d", cena=15000, status="aktivni"):
+def ustvari_oglas(
+    db,
+    prodajalec,
+    make="BMW",
+    model="320d",
+    cena=15000,
+    status="aktivni",
+    letnik=2018,
+    km=120000,
+):
     listing = Listing(
         seller_id=prodajalec.id,
         make=make,
         model=model,
-        year=2018,
-        mileage_km=120000,
+        year=letnik,
+        mileage_km=km,
         fuel="dizel",
         transmission="ročni",
         price_eur=cena,
@@ -100,4 +109,3 @@ def prijava(client, email, geslo="geslo1234"):
         data={"email": email, "password": geslo},
         follow_redirects=False,
     )
-

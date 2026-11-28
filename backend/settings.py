@@ -1,4 +1,5 @@
 """Konfiguracija, baza, predloge in skupne pomožne funkcije."""
+
 import os
 import re
 from datetime import datetime, timezone
@@ -26,6 +27,17 @@ USER_ROLES = ("buyer", "seller", "admin")
 LISTING_STATUSES = ("aktivni", "rezerviran", "prodan", "blokiran")
 OFFER_STATUSES = ("pending", "accepted", "rejected", "withdrawn")
 
+PRIVZETO_RAZVRSCANJE = "najnovejsi"
+MOZNOSTI_RAZVRSCANJA = {
+    "najnovejsi": ("Najnovejši", "created_at", "desc"),
+    "cena_narascajoce": ("Cena: najnižja najprej", "price_eur", "asc"),
+    "cena_padajoce": ("Cena: najvišja najprej", "price_eur", "desc"),
+    "letnik_padajoce": ("Letnik: najnovejši najprej", "year", "desc"),
+    "letnik_narascajoce": ("Letnik: najstarejši najprej", "year", "asc"),
+    "km_narascajoce": ("Kilometri: najmanj najprej", "mileage_km", "asc"),
+    "km_padajoce": ("Kilometri: največ najprej", "mileage_km", "desc"),
+}
+
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
 # ----------------------------------------------------------------
@@ -40,12 +52,15 @@ FRONTEND_DIR = PROJECT_ROOT / "frontend"
 # ----------------------------------------------------------------
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
+
 class Base(DeclarativeBase):
     pass
+
 
 def get_db():
     with Session(engine) as session:
         yield session
+
 
 # ----------------------------------------------------------------
 # Predloge
@@ -54,17 +69,20 @@ templates = Jinja2Templates(directory=str(FRONTEND_DIR / "templates"))
 templates.env.filters["eur"] = lambda v: f"{v:,.0f}".replace(",", ".") + " €"
 templates.env.filters["km"] = lambda v: f"{v:,.0f}".replace(",", ".") + " km"
 
+
 # ----------------------------------------------------------------
 # Pomožne funkcije
 # ----------------------------------------------------------------
 def now_utc() -> datetime:
     return datetime.now(timezone.utc)
 
+
 def parse_int(raw) -> Optional[int]:
     try:
         return int(str(raw).strip())
     except (ValueError, TypeError):
         return None
+
 
 def parse_money(raw) -> Optional[Decimal]:
     """Sprejme '12990', '12990,00' ali '12.990,50'."""
@@ -82,6 +100,12 @@ def parse_money(raw) -> Optional[Decimal]:
         return Decimal(cleaned)
     except (InvalidOperation, ValueError):
         return None
+
+
+def preveri_razvrscanje(raw) -> str:
+    vrednost = str(raw).strip() if raw is not None else ""
+    return vrednost if vrednost in MOZNOSTI_RAZVRSCANJA else PRIVZETO_RAZVRSCANJE
+
 
 def valid_listing_form(fields: dict) -> Optional[str]:
     if not fields["make"] or not fields["model"]:

@@ -143,3 +143,28 @@ Varnost pred dvojnim sprejemom zagotavlja **edinstven delni indeks** `idx_offers
 - Prodana oglasa ni mogoče urejati.
 - Blokiran uporabnik se ne more prijaviti.
 - Admin ne more blokirati samega sebe, ne drugega admina, ne spremeniti lastne vloge.
+
+## Agentno programiranje
+
+Projekt je pripravljen za delo s kodirnim agentom **Claude Code**.
+
+### Zagon
+
+1. Namesti Claude Code: `irm https://claude.ai/install.ps1 | iex` (Windows PowerShell).
+2. Zaženi PostgreSQL: `docker compose up -d`.
+3. Nastavi povezavo za MCP (samo lokalno, ni v repozitoriju):
+   `$env:MCP_DATABASE_URL = "postgresql://avtotrg:avtotrg@localhost:5433/avtotrg_db"`
+4. V korenu projekta zaženi `claude` in se prijavi s svojim računom.
+
+### Datoteke za agenta
+
+| Datoteka | Namen |
+|---|---|
+| `AGENTS.md` | navodila: zagon, lint, testi, struktura, dokumentacija, konvencije, omejitve |
+| `CLAUDE.md` | vključi `AGENTS.md` za Claude Code |
+| `.claude/skills/pisanje-testov/SKILL.md` | kako pisati teste po konvencijah projekta |
+| `.claude/skills/nova-koncna-tocka/SKILL.md` | kako dodati novo stran ali API končno točko |
+| `.claude/settings.json` | prepovedi (`.env`, `rm -rf`, `git push --force`), potrditev za občutljive datoteke, hook |
+| `.claude/hooks/ruff_po_urejanju.py` | po vsakem urejanju `.py` zažene `ruff format` in `ruff check --fix` |
+| `.mcp.json` | PostgreSQL MCP strežnik, povezava iz okoljske spremenljivke `MCP_DATABASE_URL` |
+| `docs/specs/001-razvrscanje-oglasov/` | `spec.md`, `plan.md`, `tasks.md` za funkcionalnost US-16 |

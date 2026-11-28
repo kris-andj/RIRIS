@@ -1,7 +1,14 @@
 from decimal import Decimal
 
 from backend.models import hash_password, verify_password
-from backend.settings import EMAIL_RE, parse_int, parse_money, valid_listing_form
+from backend.settings import (
+    EMAIL_RE,
+    PRIVZETO_RAZVRSCANJE,
+    parse_int,
+    parse_money,
+    preveri_razvrscanje,
+    valid_listing_form,
+)
 
 
 def veljaven_oglas(**spremembe):
@@ -66,3 +73,14 @@ def test_email_regex():
     assert EMAIL_RE.match("kupec@avtotrg.si")
     assert not EMAIL_RE.match("ni-email")
 
+
+def test_preveri_razvrscanje_veljavna_vrednost():
+    assert preveri_razvrscanje("cena_narascajoce") == "cena_narascajoce"
+
+
+def test_preveri_razvrscanje_neveljavna_vrednost():
+    assert preveri_razvrscanje("cena; DROP TABLE") == PRIVZETO_RAZVRSCANJE
+
+
+def test_preveri_razvrscanje_prazna_vrednost():
+    assert preveri_razvrscanje("") == PRIVZETO_RAZVRSCANJE

@@ -1,4 +1,5 @@
 """Javni pogledi: seznam oglasov, detajl, profil prodajalca, JSON API."""
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import RedirectResponse
 from sqlalchemy import func, or_, select
@@ -6,13 +7,30 @@ from sqlalchemy.orm import Session
 
 from ..auth import ctx, get_current_user
 from ..models import Listing, Offer, User
-from ..settings import FUELS, PER_PAGE, get_db, parse_money, templates
+from ..settings import (
+    FUELS,
+    MOZNOSTI_RAZVRSCANJA,
+    PER_PAGE,
+    PRIVZETO_RAZVRSCANJE,
+    get_db,
+    parse_money,
+    preveri_razvrscanje,
+    templates,
+)
 
 router = APIRouter()
+
+
+def _vrstni_red(sort: str):
+    _, ime_stolpca, smer = MOZNOSTI_RAZVRSCANJA[sort]
+    stolpec = getattr(Listing, ime_stolpca)
+    return (stolpec.asc() if smer == "asc" else stolpec.desc(), Listing.id.desc())
+
 
 @router.get("/", include_in_schema=False)
 def index():
     return RedirectResponse("/listings", status_code=303)
+
 
 @router.get("/listings")
 def list_listings(
@@ -23,7 +41,9 @@ def list_listings(
     min_price: str = Query(""),
     max_price: str = Query(""),
     page: int = Query(1, ge=1),
+    sort: str = Query(""),
 ):
+    sort = preveri_razvrscanje(sort)
     stmt = select(Listing).where(Listing.status == "aktivni")
     if q:
         stmt = stmt.where(or_(Listing.make.ilike(f"%{q}%"), Listing.model.ilike(f"%{q}%")))
@@ -41,18 +61,11 @@ def list_listings(
     page = min(page, last_page)
 
     listings = db.scalars(
-        stmt.order_by(Listing.created_at.desc(), Listing.id.desc())
-        .offset((page - 1) * PER_PAGE)
-        .limit(PER_PAGE)
+        stmt.order_by(*_vrstni_red(sort)).offset((page - 1) * PER_PAGE).limit(PER_PAGE)
     ).all()
 
-    prev_url = (
-        str(request.url.include_query_params(page=page - 1)) if page > 1 else None
-    )
-    next_url = (
-        str(request.url.include_query_params(page=page + 1))
-        if page < last_page else None
-    )
+    prev_url = str(request.url.include_query_params(page=page - 1)) if page > 1 else None
+    next_url = str(request.url.include_query_params(page=page + 1)) if page < last_page else None
 
     return templates.TemplateResponse(
         request,
@@ -70,8 +83,12 @@ def list_listings(
             "prev_url": prev_url,
             "next_url": next_url,
             "fuels": FUELS,
+            "sort": sort,
+            "moznosti_razvrscanja": MOZNOSTI_RAZVRSCANJA,
+            "privzeto_razvrscanje": PRIVZETO_RAZVRSCANJE,
         },
     )
+
 
 @router.get("/listings/{listing_id}")
 def show_listing(request: Request, listing_id: int, db: Session = Depends(get_db)):
@@ -95,6 +112,7 @@ def show_listing(request: Request, listing_id: int, db: Session = Depends(get_db
         {**ctx(request, db), "listing": listing, "my_offer": my_offer},
     )
 
+
 @router.get("/sellers/{seller_id}")
 def show_seller(request: Request, seller_id: int, db: Session = Depends(get_db)):
     seller = db.get(User, seller_id)
@@ -111,6 +129,7 @@ def show_seller(request: Request, seller_id: int, db: Session = Depends(get_db))
         {**ctx(request, db), "seller": seller, "listings": listings},
     )
 
+
 @router.get("/api/listings")
 def api_listings(
     db: Session = Depends(get_db),
@@ -123,18 +142,23 @@ def api_listings(
         stmt = stmt.where(Listing.make == make)
     total = db.scalar(select(func.count()).select_from(stmt.subquery())) or 0
     listings = db.scalars(
-        stmt.order_by(Listing.created_at.desc(), Listing.id.desc())
-        .offset(offset).limit(limit)
+        stmt.order_by(Listing.created_at.desc(), Listing.id.desc()).offset(offset).limit(limit)
     ).all()
     return {
         "count": len(listings),
         "total": total,
         "listings": [
             {
-                "id": oglas.id, "make": oglas.make, "model": oglas.model, "year": oglas.year,
-                "mileage_km": oglas.mileage_km, "fuel": oglas.fuel,
-                "transmission": oglas.transmission, "price_eur": float(oglas.price_eur),
-                "status": oglas.status, "seller": oglas.seller.full_name,
+                "id": oglas.id,
+                "make": oglas.make,
+                "model": oglas.model,
+                "year": oglas.year,
+                "mileage_km": oglas.mileage_km,
+                "fuel": oglas.fuel,
+                "transmission": oglas.transmission,
+                "price_eur": float(oglas.price_eur),
+                "status": oglas.status,
+                "seller": oglas.seller.full_name,
                 "created_at": oglas.created_at.isoformat(),
             }
             for oglas in listings
