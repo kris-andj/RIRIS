@@ -9,6 +9,15 @@
         "@modelcontextprotocol/server-postgres",
         "${MCP_DATABASE_URL}"
       ]
+    },
+    "avtotrg": {
+      "command": "python",
+      "args": ["mcp-server/server.py"],
+      "env": {
+        "AVTOTRG_URL": "${AVTOTRG_URL:-http://127.0.0.1:8000}",
+        "AVTOTRG_EMAIL": "${AVTOTRG_EMAIL}",
+        "AVTOTRG_GESLO": "${AVTOTRG_GESLO}"
+      }
     }
   }
 }
