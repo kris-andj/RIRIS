@@ -130,6 +130,22 @@ def show_seller(request: Request, seller_id: int, db: Session = Depends(get_db))
     )
 
 
+def _oglas_v_slovar(oglas: Listing) -> dict:
+    return {
+        "id": oglas.id,
+        "make": oglas.make,
+        "model": oglas.model,
+        "year": oglas.year,
+        "mileage_km": oglas.mileage_km,
+        "fuel": oglas.fuel,
+        "transmission": oglas.transmission,
+        "price_eur": float(oglas.price_eur),
+        "status": oglas.status,
+        "seller": oglas.seller.full_name,
+        "created_at": oglas.created_at.isoformat(),
+    }
+
+
 @router.get("/api/listings")
 def api_listings(
     db: Session = Depends(get_db),
@@ -147,20 +163,18 @@ def api_listings(
     return {
         "count": len(listings),
         "total": total,
-        "listings": [
-            {
-                "id": oglas.id,
-                "make": oglas.make,
-                "model": oglas.model,
-                "year": oglas.year,
-                "mileage_km": oglas.mileage_km,
-                "fuel": oglas.fuel,
-                "transmission": oglas.transmission,
-                "price_eur": float(oglas.price_eur),
-                "status": oglas.status,
-                "seller": oglas.seller.full_name,
-                "created_at": oglas.created_at.isoformat(),
-            }
-            for oglas in listings
-        ],
+        "listings": [_oglas_v_slovar(oglas) for oglas in listings],
+    }
+
+
+@router.get("/api/listings/{listing_id}")
+def api_listing(listing_id: int, db: Session = Depends(get_db)):
+    oglas = db.get(Listing, listing_id)
+    if oglas is None or oglas.status == "blokiran":
+        raise HTTPException(404, "Oglas ne obstaja.")
+    return {
+        **_oglas_v_slovar(oglas),
+        "seller_id": oglas.seller_id,
+        "description": oglas.description,
+        "updated_at": oglas.updated_at.isoformat(),
     }

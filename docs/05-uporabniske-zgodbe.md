@@ -20,6 +20,7 @@
 | US-14 | F-12 Blokade in vloge | Admin | Blokada uporabnikov/oglasov |
 | US-15 | F-13 JSON API | Javno | Strojni dostop do oglasov |
 | US-16 | F-03 Iskanje in filtriranje | Kupec | Razvrščanje oglasov |
+| US-17 | F-13 JSON API + F-04 + F-06 | Kupec | JSON API za oglas, ponudbe in oddajo ponudbe |
 
 ---
 
@@ -294,3 +295,29 @@ Kot kupec želim razvrstiti seznam oglasov po ceni, letniku in prevoženih kilom
 8. Neveljavna vrednost `sort` ne povzroči napake; uporabi se privzeto razvrščanje.
 9. Povezava "Počisti" ponastavi tudi razvrščanje.
 10. Neaktivni in blokirani oglasi niso prikazani.
+
+---
+
+### US-17 — JSON API za kupca
+
+**Funkcionalnost:** F-13 JSON API (razširitev US-15), F-04 Oddaja ponudbe, F-06 Zgodovina ponudb
+**Vloga:** Kupec (podrobnosti oglasa so javne)
+**Specifikacija:** [docs/specs/002-json-api-kupec/spec.md](specs/002-json-api-kupec/spec.md)
+
+Kot prijavljen kupec želim JSON API, da lahko zunanji odjemalec (npr. MCP strežnik) bere
+podrobnosti oglasa, moje ponudbe in odda ponudbo.
+
+**Sprejemni kriteriji:**
+
+1. `GET /api/listings/{id}` je javen in vrne podrobnosti oglasa; za neobstoječ ali blokiran
+   oglas vrne 404.
+2. `GET /api/offers` vrne samo ponudbe prijavljenega kupca od najnovejše do najstarejše, z
+   neobveznim filtrom `status`; neveljaven status vrne 422.
+3. `POST /api/listings/{id}/offers` z JSON telesom `amount_eur` in `message` ustvari ponudbo
+   `pending` in vrne 201.
+4. Za oddajo veljajo ista pravila kot pri US-05: neveljaven znesek vrne 422, neaktiven oglas
+   409, lasten oglas 403, obstoječa ponudba v čakanju 409.
+5. Avtentikacija poteka prek obstoječe seje (`/auth/login`); brez seje ali za blokiranega
+   uporabnika API vrne 401, za vlogo, ki ni kupec, 403.
+6. Vse napake pod `/api/` so JSON (`{"detail": "..."}`), nikoli preusmeritev ali HTML.
+7. HTML strani in obrazci delujejo enako kot prej.
