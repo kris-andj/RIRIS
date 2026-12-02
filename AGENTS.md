@@ -26,6 +26,10 @@ pytest --cov=backend                      # testi na bazi avtotrg_test
 
 Konfiguracija za Ruff, djLint in pytest je v `pyproject.toml`.
 
+Če je port 5433 zaseden (npr. z bazo drugega projekta), tujih kontejnerjev ne ustavljaj. Za teste zaženi začasen `postgres:18` kontejner na drugem portu, nastavi `DATABASE_URL` na `.../avtotrg_test` in kontejner po testih odstrani.
+
+Na Windows pred `python seed.py` nastavi `$env:PYTHONUTF8 = "1"`, sicer izpis šumnikov v konzoli pade.
+
 **Pravilo:** pred oddajo sprememb vedno zaženi `ruff check .`, `djlint frontend/templates --lint` in `pytest`. Vse mora uspeti. Če kaj pade, popravi in zaženi znova.
 
 ## Struktura projekta
@@ -52,7 +56,7 @@ Konfiguracija za Ruff, djLint in pytest je v `pyproject.toml`.
 | `docs/02-funkcionalnosti-in-obseg.md` | pred dodajanjem nove funkcionalnosti |
 | `docs/03-podatkovni-model.md` | pred delom z modeli ali bazo |
 | `docs/04-arhitektura-in-tehnoloski-sklad.md` | pred večjimi spremembami |
-| `docs/05-uporabniske-zgodbe.md` | za sprejemne kriterije (US-01 … US-15) |
+| `docs/05-uporabniske-zgodbe.md` | za sprejemne kriterije (US-01 … US-17) |
 | `docs/adr/` | pred arhitekturno odločitvijo; nova odločitev = nov ADR |
 | `docs/specs/<id>/` | `spec.md`, `plan.md`, `tasks.md` za funkcionalnost, na kateri delaš |
 
