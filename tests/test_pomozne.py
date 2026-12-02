@@ -37,6 +37,14 @@ def test_parse_money_neveljaven_niz():
     assert parse_money("abc") is None
 
 
+def test_parse_money_zavrne_nan():
+    assert parse_money("nan") is None
+
+
+def test_parse_money_zavrne_neskoncnost():
+    assert parse_money("Infinity") is None
+
+
 def test_parse_int():
     assert parse_int(" 42 ") == 42
     assert parse_int("x") is None

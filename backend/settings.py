@@ -97,9 +97,10 @@ def parse_money(raw) -> Optional[Decimal]:
         head, _, tail = cleaned.partition(",")
         cleaned = f"{head}.{tail}" if len(tail) == 2 else head + tail
     try:
-        return Decimal(cleaned)
+        vrednost = Decimal(cleaned)
     except (InvalidOperation, ValueError):
         return None
+    return vrednost if vrednost.is_finite() else None
 
 
 def preveri_razvrscanje(raw) -> str:

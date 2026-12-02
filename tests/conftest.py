@@ -90,12 +90,12 @@ def ustvari_oglas(
     return listing
 
 
-def ustvari_ponudbo(db, oglas, kupec, znesek=14000):
+def ustvari_ponudbo(db, oglas, kupec, znesek=14000, status="pending"):
     offer = Offer(
         listing_id=oglas.id,
         buyer_id=kupec.id,
         amount_eur=znesek,
-        status="pending",
+        status=status,
         created_at=now_utc(),
     )
     db.add(offer)
